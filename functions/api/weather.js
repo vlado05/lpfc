@@ -16,20 +16,20 @@ export async function onRequest() {
       });
     }
 
-    let html = await response.text();
+    const html = await response.text();
 
     // Remove scripts and styles so temperatures in page code are not matched.
     const text = html
-      .replace(/<script[\\s\\S]*?<\\/script>/gi, " ")
-      .replace(/<style[\\s\\S]*?<\\/style>/gi, " ")
+      .replace(/<script[\s\S]*?<\/script>/gi, " ")
+      .replace(/<style[\s\S]*?<\/style>/gi, " ")
       .replace(/<[^>]+>/g, " ")
       .replace(/&deg;|&#176;|&#xB0;/gi, "°")
       .replace(/&nbsp;/gi, " ")
       .replace(/&minus;/gi, "-")
-      .replace(/\\s+/g, " ");
+      .replace(/\s+/g, " ");
 
     // The first Celsius value in the current-conditions section is the live temperature.
-    const match = text.match(/(-?\\d{1,2}(?:[.,]\\d+)?)\\s*°\\s*C/i);
+    const match = text.match(/(-?\d{1,2}(?:[.,]\d+)?)\s*°\s*C/i);
 
     if (!match) {
       return Response.json({ error: "No current temperature found on Sinoptik" }, {
