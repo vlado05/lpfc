@@ -17,9 +17,9 @@ export async function onRequestGet() {
     const html = await upstream.text();
     const temperatureText = textOf(findElement(html, "wfCurrentTemp"));
     const feelsBlock = findElement(html, "wfCurrentFeelTemp");
-    const feelsText = textOf(feelsBlock ? (feelsBlock.match(/<span\\b[^>]*>([\\s\\S]*?)<\\/span>/i)?.[1] || feelsBlock) : "");
+    const feelsText = textOf(feelsBlock ? (feelsBlock.match(/<span\b[^>]*>([\s\S]*?)<\/span>/i)?.[1] || feelsBlock) : "");
     const conditionBlock = findElement(html, "wfCurrentWindContainer");
-    const conditionText = textOf(conditionBlock?.match(/<strong\\b[^>]*>([\\s\\S]*?)<\\/strong>/i)?.[1] || "");
+    const conditionText = textOf(conditionBlock?.match(/<strong\b[^>]*>([\s\S]*?)<\/strong>/i)?.[1] || "");
     const temperature = numberFrom(temperatureText);
     const feelsLike = numberFrom(feelsText);
 
@@ -42,25 +42,25 @@ export async function onRequestGet() {
 }
 
 function findElement(html, className) {
-  const safe = className.replace(/[.*+?^${}()|[\\]\\\\]/g, "\\\\$&");
+  const safe = className.replace(/[.*+?^\${}()|[\]\\]/g, "\\$&");
   const match = html.match(new RegExp(
-    "<([a-z0-9]+)\\\\b(?=[^>]*\\\\bclass=[\\\"'][^\\\"']*\\\\b" + safe +
-    "\\\\b)[^>]*>([\\\\s\\\\S]*?)<\\\\/\\\\1>", "i"
+    "<([a-z0-9]+)\\b(?=[^>]*\\bclass=[\\"'][^\\"']*\\b" + safe +
+    "\\b)[^>]*>([\\s\\S]*?)<\\/\\1>", "i"
   ));
   return match ? match[2] : "";
 }
 
 function textOf(value) {
   return decodeEntities(String(value || "")
-    .replace(/<script[\\s\\S]*?<\\/script>/gi, " ")
-    .replace(/<style[\\s\\S]*?<\\/style>/gi, " ")
+    .replace(/<script[\s\S]*?<\/script>/gi, " ")
+    .replace(/<style[\s\S]*?<\/style>/gi, " ")
     .replace(/<[^>]+>/g, " ")
-    .replace(/\\s+/g, " ")
+    .replace(/\s+/g, " ")
     .trim());
 }
 
 function numberFrom(value) {
-  const match = String(value || "").match(/-?\\d+(?:[.,]\\d+)?/);
+  const match = String(value || "").match(/-?\d+(?:[.,]\d+)?/);
   return match ? Number(match[0].replace(",", ".")) : null;
 }
 
@@ -70,7 +70,7 @@ function decodeEntities(value) {
     .replace(/&deg;|&#176;/gi, "°")
     .replace(/&amp;/gi, "&")
     .replace(/&minus;/gi, "−")
-    .replace(/&#(\\d+);/g, (_, n) => String.fromCodePoint(Number(n)));
+    .replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(Number(n)));
 }
 
 function json(data, status, extraHeaders = {}) {
