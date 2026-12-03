@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#101318">
   <meta name="description" content="Yumerski — personal dashboard">
-  <title>Yumerski 2.0</title>
+  <title>Yumerski</title>
   <style>
     :root{color-scheme:dark;--bg:#101318;--panel:#191e26;--muted:#8d98a8;--text:#f1f4f8;--accent:#c46210;--line:#2a313c}
     *{box-sizing:border-box} body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% 0%,#202733 0%,var(--bg) 58%);color:var(--text);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;display:grid;place-items:start center;padding:18px 28px 28px}
@@ -36,9 +36,9 @@
 </head>
 <body>
 <main>
-  <header><div class="brand">Yumerski</div><div class="status">DASHBOARD · 2.0</div></header>
+  <header><div class="brand">YUMERSKI</div><div class="status">DASHBOARD</div></header>
   <section class="hero" aria-label="Час и дата">
-    <div class="time" id="clock">-- : --</div>
+    <div class="time" id="clock">--:--</div>
     <div class="date" id="date">Зареждане…</div>
   </section>
   <section class="grid">
@@ -70,31 +70,8 @@
   const dateFmt=new Intl.DateTimeFormat('bg-BG',{timeZone:'Europe/Sofia',weekday:'long',day:'numeric',month:'long',year:'numeric'});
   function tick(){const now=new Date();clock.textContent=new Intl.DateTimeFormat('bg-BG',{timeZone:'Europe/Sofia',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(now);dateEl.textContent=dateFmt.format(now);}
   tick();setInterval(tick,1000);
-  function weatherIcon(condition){
-    const c=(condition||"").toLocaleLowerCase("bg-BG");
-    if(c.includes("гръмот")||c.includes("бур"))return "⛈️";
-    if(c.includes("сняг"))return "❄️";
-    if(c.includes("дъжд")||c.includes("валеж")||c.includes("ръмеж"))return "🌧️";
-    if(c.includes("мъг"))return "🌫️";
-    if(c.includes("слън")||c.includes("ясно"))return "☀️";
-    if(c.includes("променлива")||c.includes("частична"))return "⛅";
-    if(c.includes("облач"))return "☁️";
-    return "🌡️";
-  }
-  async function loadWeather(){
-    try{
-      const r=await fetch("/api/weather",{cache:"no-store"});
-      if(!r.ok)throw Error("Weather endpoint error");
-      const d=await r.json();
-      if(!Number.isFinite(d.temperature))throw Error("Invalid temperature");
-      document.getElementById("weatherIcon").textContent=weatherIcon(d.condition);
-      document.getElementById("temperature").textContent=Math.round(d.temperature)+"°";
-      document.getElementById("condition").textContent=d.condition||"Променливо";
-      document.getElementById("feels").textContent=Number.isFinite(d.feels_like)?"· усеща се "+Math.round(d.feels_like)+"°":"";
-    }catch(e){
-      document.getElementById("condition").textContent="Времето временно не е достъпно";
-    }
-  }
+  const conditions={0:['☀️','Ясно'],1:['🌤️','Предимно ясно'],2:['⛅','Променлива облачност'],3:['☁️','Облачно'],45:['🌫️','Мъгла'],48:['🌫️','Скрежова мъгла'],51:['🌦️','Слаб ръмеж'],53:['🌦️','Ръмеж'],55:['🌧️','Силен ръмеж'],61:['🌧️','Слаб дъжд'],63:['🌧️','Дъжд'],65:['🌧️','Силен дъжд'],71:['🌨️','Слаб сняг'],73:['❄️','Сняг'],75:['❄️','Силен сняг'],80:['🌦️','Превалявания'],81:['🌧️','Дъжд на интервали'],82:['⛈️','Силни превалявания'],95:['⛈️','Гръмотевична буря'],96:['⛈️','Буря с градушка'],99:['⛈️','Силна буря']};
+  async function loadWeather(){try{const r=await fetch('https://api.open-meteo.com/v1/forecast?latitude=42.1354&longitude=24.7453&current=temperature_2m,apparent_temperature,weather_code&timezone=Europe%2FSofia');if(!r.ok)throw Error();const d=await r.json(),c=d.current,w=conditions[c.weather_code]||['🌡️','Променливо'];document.getElementById('weatherIcon').textContent=w[0];document.getElementById('temperature').textContent=Math.round(c.temperature_2m)+'°';document.getElementById('condition').textContent=w[1];document.getElementById('feels').textContent='· усеща се '+Math.round(c.apparent_temperature)+'°';}catch(e){document.getElementById('condition').textContent='Времето временно не е достъпно';}}
   loadWeather();setInterval(loadWeather,15*60*1000);
   async function loadBitcoinPrice(){try{const r=await fetch("https://api.coingecko.com/api/v3/simple/price?ids=bitcoin&vs_currencies=usd",{cache:"no-store"});if(!r.ok)throw Error();const d=await r.json();const price=d.bitcoin?.usd;if(!Number.isFinite(price))throw Error();document.getElementById("btcPrice").textContent=new Intl.NumberFormat("en-US",{style:"currency",currency:"USD",maximumFractionDigits:0}).format(price);}catch(e){document.getElementById("btcPrice").textContent="$—";}}
   loadBitcoinPrice();setInterval(loadBitcoinPrice,60*1000);
