@@ -1,10 +1,10 @@
 function textFromElement(html, className) {
   const pattern = new RegExp(
-    `<([a-z0-9]+)\\b[^>]*class=["'][^"']*\\b${className}\\b[^"']*["'][^>]*>([\\s\\S]*?)<\\/\\1>`,
+    \`<([a-z0-9]+)\\b[^>]*class=["'][^"']*\\b\${className}\\b[^"']*["'][^>]*>([\\s\\S]*?)<\\/\\1>\`,
     "i"
   );
   const match = html.match(pattern);
-  return match ? match[2].replace(/<[^>]*>/g, " ").replace(/&nbsp;/g, " ").replace(/&deg;/g, "°").replace(/&amp;/g, "&").replace(/\\s+/g, " ").trim() : null;
+  return match ? match[2].replace(/<[^>]*>/g, " ").replace(/&nbsp;/g, " ").replace(/&deg;/g, "°").replace(/&amp;/g, "&").replace(/\s+/g, " ").trim() : null;
 }
 
 function iconFor(condition) {
@@ -33,15 +33,15 @@ export async function onRequestGet() {
 
     const html = await response.text();
     const temperatureText = textFromElement(html, "wfCurrentTemp");
-    const feelsContainer = textFromElement(html, "wfCurrentFeelTemp");
-    const feelsMatch = html.match(/class=["'][^"']*\\bwfCurrentFeelTemp\\b[^"']*["'][^>]*>[\\s\\S]*?<span\\b[^>]*>([\\s\\S]*?)<\\/span>/i);
-    const condition = (() => {
-      const match = html.match(/class=["'][^"']*\\bwfCurrentWindContainer\\b[^"']*["'][^>]*>[\\s\\S]*?<strong\\b[^>]*>([\\s\\S]*?)<\\/strong>/i);
-      return match ? match[1].replace(/<[^>]*>/g, " ").replace(/\\s+/g, " ").trim() : null;
-    })();
+    const feelsMatch = html.match(/class=["'][^"']*\bwfCurrentFeelTemp\b[^"']*["'][^>]*>[\s\S]*?<span\b[^>]*>([\s\S]*?)<\/span>/i);
+    const conditionMatch = html.match(/class=["'][^"']*\bwfCurrentWindContainer\b[^"']*["'][^>]*>[\s\S]*?<strong\b[^>]*>([\s\S]*?)<\/strong>/i);
+    const condition = conditionMatch ? conditionMatch[1].replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim() : null;
 
-    const temperature = temperatureText ? Number(temperatureText.replace(",", ".").match(/-?\\d+(?:\\.\\d+)?/)?.[0]) : NaN;
-    const feels = feelsMatch ? Number(feelsMatch[1].replace(/<[^>]*>/g, "").replace(",", ".").match(/-?\\d+(?:\\.\\d+)?/)?.[0]) : NaN;
+    const temperatureMatch = temperatureText ? temperatureText.replace(",", ".").match(/-?\d+(?:\.\d+)?/) : null;
+    const feelsText = feelsMatch ? feelsMatch[1].replace(/<[^>]*>/g, "").replace(",", ".") : "";
+    const feelsMatchNumber = feelsText.match(/-?\d+(?:\.\d+)?/);
+    const temperature = temperatureMatch ? Number(temperatureMatch[0]) : NaN;
+    const feels = feelsMatchNumber ? Number(feelsMatchNumber[0]) : NaN;
 
     if (!Number.isFinite(temperature) || !condition) {
       return Response.json({ error: "Could not parse current weather from Sinoptik" }, { status: 502 });
