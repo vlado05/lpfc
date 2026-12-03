@@ -32,14 +32,14 @@
 </head>
 <body>
 <main>
-  <header><div class="brand">YUMERSKI</div><div class="status">DASHBOARD</div></header>
+  <header><div class="brand">YUMERSKI</div><div class="status">PERSONAL DASHBOARD</div></header>
   <section class="hero" aria-label="Час и дата">
     <div class="time" id="clock">--:--</div>
     <div class="date" id="date">Зареждане…</div>
   </section>
   <section class="grid">
     <article class="card">
-      <div class="label">ВРЕМЕТО</div>
+      <div class="label">ВРЕМЕТО В ПЛОВДИВ</div>
       <div class="weather-main"><div class="weather-icon" id="weatherIcon">☁️</div><div><div class="temp" id="temperature">--°</div><div class="condition" id="condition">Зареждане…</div></div></div>
       <div class="place">Пловдив, България <span id="feels"></span></div>
     </article>
@@ -87,15 +87,15 @@
           const timeText=observed&&!Number.isNaN(observed.getTime())
             ? ' · измерено '+new Intl.DateTimeFormat('bg-BG',{timeZone:'Europe/Sofia',hour:'2-digit',minute:'2-digit'}).format(observed)
             : '';
-          feelsEl.textContent='· Sinoptik Пловдив';
+          feelsEl.textContent='· летище Пловдив'+timeText;
           return;
         }
       }
       tempEl.textContent='--°';
-      feelsEl.textContent='· няма актуална температура от Sinoptik';
+      feelsEl.textContent='· няма актуално измерване от станцията';
     }catch(e){
       conditionEl.textContent='Времето временно не е достъпно';
-      feelsEl.textContent='· Sinoptik Пловдив';
+      feelsEl.textContent='· станция LBPD';
     }
   }
   loadWeather();setInterval(loadWeather,5*60*1000);
