@@ -1,56 +1,60 @@
 export async function onRequest() {
-  const url = "https://aviationweather.gov/api/data/metar?ids=LBPD&format=json&hours=3";
+  const url = "https://m.sinoptik.bg/plovdiv-bulgaria-100728193";
 
   try {
     const response = await fetch(url, {
       headers: {
-        "Accept": "application/json",
-        "User-Agent": "YumerskiDashboard/1.1"
-      }
+        "Accept": "text/html,application/xhtml+xml",
+        "User-Agent": "Mozilla/5.0 (compatible; YumerskiDashboard/1.2)"
+      },
+      redirect: "follow"
     });
 
     if (!response.ok) {
-      return Response.json({ error: "METAR service unavailable", status: response.status }, {
+      return Response.json({ error: "Sinoptik unavailable", status: response.status }, {
         status: 502,
         headers: { "Cache-Control": "no-store" }
       });
     }
 
-    // The Aviation Weather API returns a JSON envelope with an entries array.
-    // Accept a plain array as well, in case the provider changes the response format.
-    const payload = await response.json();
-    const reports = Array.isArray(payload) ? payload :
-      Array.isArray(payload.entries) ? payload.entries : [];
+    const html = await response.text();
+    const text = html
+      .replace(/<script[\s\S]*?<\/script>/gi, " ")
+      .replace(/<style[\s\S]*?<\/style>/gi, " ")
+      .replace(/<[^>]+>/g, " ")
+      .replace(/&nbsp;|&#160;/gi, " ")
+      .replace(/&deg;|&#176;|&#xB0;/gi, "°")
+      .replace(/&minus;|&#8722;/gi, "-")
+      .replace(/&amp;/gi, "&")
+      .replace(/\s+/g, " ");
 
-    const report = reports
-      .filter(item => item.icaoId === "LBPD" && Number.isFinite(item.temp) && Number.isFinite(item.obsTime))
-      .sort((a, b) => b.obsTime - a.obsTime)[0];
-
-    if (!report) {
-      return Response.json({ error: "No recent observation for LBPD" }, {
+    // On the current-conditions line, Sinoptik shows the actual temperature
+    // immediately before "Усеща се". Capture the first value, not the feels-like value.
+    const match = text.match(/(-?\d{1,2}(?:[.,]\d+)?)\s*°\s*C?\s*Усеща\s*се\s*:/i);
+    if (!match) {
+      return Response.json({ error: "Current temperature not found on Sinoptik" }, {
         status: 503,
         headers: { "Cache-Control": "no-store" }
       });
     }
 
-    const ageSeconds = Math.floor(Date.now() / 1000) - report.obsTime;
-    if (ageSeconds < -300 || ageSeconds > 3 * 60 * 60) {
-      return Response.json({ error: "LBPD observation is stale", ageSeconds }, {
+    const temperature = Number(match[1].replace(",", "."));
+    if (!Number.isFinite(temperature)) {
+      return Response.json({ error: "Invalid temperature from Sinoptik" }, {
         status: 503,
         headers: { "Cache-Control": "no-store" }
       });
     }
 
     return Response.json({
-      station: "LBPD",
-      temperature: report.temp,
-      observedAt: new Date(report.obsTime * 1000).toISOString(),
-      ageMinutes: Math.max(0, Math.round(ageSeconds / 60))
+      station: "Sinoptik Пловдив",
+      temperature,
+      fetchedAt: new Date().toISOString()
     }, {
-      headers: { "Cache-Control": "public, max-age=120" }
+      headers: { "Cache-Control": "public, max-age=180" }
     });
   } catch {
-    return Response.json({ error: "Unable to retrieve METAR" }, {
+    return Response.json({ error: "Unable to retrieve Sinoptik data" }, {
       status: 502,
       headers: { "Cache-Control": "no-store" }
     });
