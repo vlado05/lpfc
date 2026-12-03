@@ -1,7 +1,9 @@
 name: Temporary Sinoptik HTML check
 
 on:
-  workflow_dispatch:
+  push:
+    branches:
+      - test/sinoptik-html-check
 
 permissions:
   contents: read
@@ -27,7 +29,8 @@ jobs:
           }
 
           for attempt in range(1, 4):
-              print(f"\\n--- CHECK {attempt}/3 ---")
+              print()
+              print(f"--- CHECK {attempt}/3 ---")
               print("Fetched at UTC:", datetime.now(timezone.utc).isoformat())
               try:
                   response = requests.get(url, headers=headers, timeout=20)
