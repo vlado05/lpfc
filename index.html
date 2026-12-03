@@ -87,7 +87,7 @@
           const timeText=observed&&!Number.isNaN(observed.getTime())
             ? ' · измерено '+new Intl.DateTimeFormat('bg-BG',{timeZone:'Europe/Sofia',hour:'2-digit',minute:'2-digit'}).format(observed)
             : '';
-          feelsEl.textContent='· летище Пловдив'+timeText;
+          feelsEl.textContent='· Sinoptik Пловдив';
           return;
         }
       }
@@ -95,7 +95,7 @@
       feelsEl.textContent='· няма актуално измерване от станцията';
     }catch(e){
       conditionEl.textContent='Времето временно не е достъпно';
-      feelsEl.textContent='· станция LBPD';
+      feelsEl.textContent='· Sinoptik Пловдив';
     }
   }
   loadWeather();setInterval(loadWeather,5*60*1000);
