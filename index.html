@@ -16,7 +16,7 @@
     .date{margin-top:18px;color:#aab4c2;font-size:clamp(15px,2.4vw,19px);letter-spacing:.04em}
     .grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
     .card{background:linear-gradient(145deg,rgba(31,38,49,.96),rgba(23,28,36,.96));border:1px solid var(--line);border-radius:20px;padding:24px;min-height:154px;box-shadow:0 18px 50px #0002}
-    .weather-card{grid-column:1/-1;min-height:112px;overflow:hidden;padding:17px 24px;display:flex;flex-direction:column;justify-content:center;gap:13px}
+    .weather-card{grid-column:1/-1;min-height:112px;overflow:hidden;padding:17px 24px;display:flex;flex-direction:column;justify-content:center;gap:13px;text-decoration:none;color:inherit;cursor:pointer}
     .weather-heading{display:flex;align-items:center;justify-content:space-between;gap:10px}.label{font-size:11px;letter-spacing:.17em;text-transform:uppercase;color:var(--muted);font-weight:650}.updated{font-size:10px;color:var(--muted);letter-spacing:.02em;white-space:nowrap}
     .weather-row{display:flex;align-items:center;gap:13px;min-width:0}.weather-icon{font-size:34px;line-height:1;flex:0 0 auto}
     .temp{font-size:35px;font-weight:350;letter-spacing:-.05em;white-space:nowrap}.condition{color:#aab4c2;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
@@ -54,10 +54,10 @@
       </svg>
       <div class="ha-copy"><div class="ha-title">Home Assistant</div><div class="ha-sub">Отвори контролния панел <span class="ha-arrow" aria-hidden="true">↗</span></div></div>
     </a>
-    <article class="card weather-card">
+    <a class="card weather-card" href="https://m.sinoptik.bg/plovdiv-bulgaria-100728193" target="_blank" rel="noopener noreferrer" aria-label="Отвори прогнозата за времето в Пловдив в Sinoptik">
       <div class="weather-heading"><div class="label">ПЛОВДИВ</div><div class="updated" id="updated">Обновено --:--</div></div>
       <div class="weather-row"><div class="weather-icon" id="weatherIcon">☁️</div><div class="temp" id="temperature">--°</div><div class="condition" id="condition">Зареждане…</div><div class="feels" id="feels">Усеща се --°</div></div>
-    </article>
+    </a>
     <div class="btc" aria-label="Цена на Bitcoin в щатски долари">
       <div class="btc-mark" aria-hidden="true">₿</div>
       <div class="btc-name">BITCOIN</div>
